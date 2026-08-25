@@ -64,10 +64,27 @@ class DataGridExport implements FromGenerator, WithCustomCsvSettings
         $recordData = [];
 
         foreach ($columns as $column) {
-            $recordData[$column] = $record[$column] ?? '';
+            $recordData[$column] = $this->escapeFormula($record[$column] ?? '');
         }
 
         return $recordData;
+    }
+
+    /**
+     * Escape formula injection in CSV cells by prepending a single quote
+     * to values starting with formula characters (=, +, -, @, tab, CR).
+     */
+    protected function escapeFormula(mixed $value): mixed
+    {
+        if (! is_string($value) || $value === '') {
+            return $value;
+        }
+
+        if (in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $value;
+        }
+
+        return $value;
     }
 
     /**
